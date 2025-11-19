@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo AI Enhancer - Food Styling</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'NewSpirit';
+            src: url('https://firebasestorage.googleapis.com/v0/b/homemademeals-7040d.appspot.com/o/fonts%2FNewSpirit-BoldCondensed.ttf?alt=media&token=c8efe058-eff2-4ae3-937e-5ec9d0d760cd') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        :root {
+            --brand-orange: #f97316;
+            --brand-orange-dark: #c2410c;
+            --brand-orange-light: #ffedd5;
+            --text-dark: #2d3748;
+            --text-light: #4a5568;
+            --text-muted: #a0aec0;
+            --bg-light: rgba(255, 255, 255, 0.95);
+            --border-color: #e2e8f0;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+            --anim-curve: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--brand-orange-light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            transition: all 0.8s var(--anim-curve);
+        }
+
+        .input-panel {
+            background: var(--bg-light);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 700px;
+            transition: max-width 0.8s var(--anim-curve);
+        }
+
+        .container.view-split .input-panel {
+            max-width: 600px;
+        }
+
+        .output-panel {
+            background: var(--bg-light);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 600px;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s var(--anim-curve);
+            display: none;
+        }
+
+        .output-panel.show {
+            opacity: 1;
+            transform: translateX(0);
+            display: block;
+        }
+
+        h1, h2 {
+            font-family: 'NewSpirit', sans-serif;
+            color: var(--brand-orange-dark);
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        h2 {
+           font-size: 2em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label, .label-text {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1rem;
+        }
+
+        input[type="text"], input[type="email"], textarea, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+            font-family: 'Inter', sans-serif;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .photo-upload {
+            border: 3px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(247, 250, 252, 0.8);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: block;
+            margin-bottom: 0;
+            font-weight: normal;
+            color: inherit;
+            position: relative; /* Needed for preview container */
+        }
+
+        .photo-upload:hover, .photo-upload.dragover {
+            border-color: var(--brand-orange);
+            background: rgba(251, 146, 60, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+        
+        .photo-upload:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-text {
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .upload-subtext {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        .ingredients-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .ingredient-input {
+            display: flex;
+            align-items: center;
+            background: rgba(237, 242, 247, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            padding: 8px 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .ingredient-input:focus-within {
+             border-color: var(--brand-orange);
+             box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+
+        .ingredient-input input {
+            border: none;
+            background: transparent;
+            outline: none;
+            padding: 0;
+            font-size: 14px;
+            width: 140px;
+            color: var(--text-light);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .ingredient-remove {
+            background: var(--danger-red);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            margin-left: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .ingredient-remove:hover {
+            background: #c53030;
+        }
+
+        .add-ingredient {
+            font-family: 'NewSpirit', sans-serif;
+            background: var(--success-green);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-ingredient:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* --- Updated/New CSS for Preview Image and Delete Button --- */
+        #previewContainer {
+            position: relative;
+            margin-top: 15px;
+            line-height: 0; /* Remove extra space below image */
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+        }
+        
+        .delete-preview {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(249, 115, 22, 0.85);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            transform: scale(0.8);
+        }
+
+        #previewContainer:hover .delete-preview {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .delete-preview:hover {
+            background: var(--brand-orange-dark);
+            transform: scale(1.1);
+        }
+
+        .generate-btn {
+            font-family: 'NewSpirit', sans-serif;
+            width: 100%;
+            background: var(--brand-orange);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 10px 20px rgba(249, 115, 22, 0.2);
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(249, 115, 22, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .generate-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            position: relative;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        .generate-btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.8s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .output-content {
+            text-align: center;
+        }
+        
+        .output-image {
+            width: 100%;
+            height: 400px;
+            background: #f7fafc;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            border: 3px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .output-image.generating {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { background-color: #e2e8f0; }
+            50% { background-color: #f7fafc; }
+        }
+
+        .output-placeholder {
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+        
+        /* --- New CSS for Chopping Animation --- */
+        .chopping-animation {
+            font-size: 3rem;
+            animation: chop 0.4s infinite alternate;
+        }
+        
+        .placeholder-text {
+            margin-top: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        @keyframes chop {
+            0% { transform: translateY(5px) rotate(-15deg); }
+            100% { transform: translateY(-5px) rotate(15deg); }
+        }
+
+        .download-btn {
+            font-family: 'NewSpirit', sans-serif;
+            background: var(--success-green);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .download-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .drive-btn {
+            font-family: 'NewSpirit', sans-serif;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .drive-btn:hover {
+            background: #3367d6;
+            transform: translateY(-2px);
+        }
+
+        .status-message {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+            border: 2px solid var(--success-green);
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-red);
+            border: 2px solid var(--danger-red);
+        }
+
+        .status-message.info {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--brand-orange-dark);
+            border: 2px solid var(--brand-orange);
+        }
+
+        @media (max-width: 1250px) {
+             .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .container.view-split .input-panel,
+            .input-panel {
+                max-width: 700px;
+            }
+            .output-panel {
+                transform: translateY(50px);
+            }
+             .output-panel.show {
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            .input-panel, .output-panel {
+                padding: 20px;
+            }
+            .controls-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <div class="input-panel">
+            <h1>🍽️ Photo AI Enhancer</h1>
+            
+            <div class="form-group">
+                <label for="userEmail">Email Address</label>
+                <input type="email" id="userEmail" placeholder="your.email@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="dishName">Dish Name</label>
+                <input type="text" id="dishName" placeholder="e.g., Grilled Salmon with Asparagus" required>
+            </div>
+
+            <div class="form-group">
+                <div class="label-text">Upload Photo</div>
+                <label for="photoUpload" class="photo-upload" id="photoUploadArea">
+                    <div id="uploadInstructions">
+                        <div class="upload-icon">📸</div>
+                        <div class="upload-text">Click to upload or drag and drop</div>
+                        <div class="upload-subtext">PNG, JPG up to 10MB</div>
+                    </div>
+                </label>
+                <input type="file" id="photoUpload" accept="image/*" style="display: none;" required>
+                <div id="previewContainer" style="display: none;">
+                    <img id="previewImage" class="preview-image" alt="Uploaded food preview">
+                    <button type="button" class="delete-preview" onclick="removePreviewImage()" title="Remove image">×</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" placeholder="Describe your dish - cooking method, presentation style, key features..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <div class="label-text">Ingredients</div>
+                <div class="ingredients-container" id="ingredientsContainer">
+                    </div>
+                <button type="button" class="add-ingredient" id="addIngredientBtn">+ Add Ingredient</button>
+            </div>
+
+            <div class="controls-row" style="display: flex; flex-wrap: wrap; gap: 15px;">
+                <div class="form-group" style="flex: 1; min-width: 200px;">
+                    <label for="ambience">Ambience</label>
+                    <select id="ambience" required>
+                        <option value="soft_window_light">Soft Window Light, 85mm f/1.4</option>
+                        <option value="studio_lighting_100mm">Studio Lighting, 100mm f/2.8</option>
+                        <option value="natural_daylight">Natural Daylight, 50mm f/2.2</option>
+                        <option value="studio_light_100mm">Studio Light, 100mm f/2.8</option>
+                        <option value="natural_side_light">Natural Side Light, 50mm f/1.8</option>
+                        <option value="warm_directional_light">Warm Directional Light, 85mm f/1.4</option>
+                        <option value="moody_softbox">Moody Softbox, 100mm f/2.8</option>
+                        <option value="natural_light">Natural Light, 50mm f/2.0</option>
+                        <option value="directional_light">Directional Light, 100mm f/2.8</option>
+                        <option value="dramatic_studio_light">Dramatic Studio Light, 85mm f/1.4</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 200px;">
+                    <label for="background">Background</label>
+                    <select id="background" required>
+                        <option value="cozy_wooden_table">Cozy Wooden Table</option>
+                        <option value="high_contrast_studio">High-Contrast Studio</option>
+                        <option value="bright_and_airy">Bright and Airy</option>
+                        <option value="neutral_modern_look">Neutral Modern Look</option>
+                        <option value="luxury_marble_surface">Luxury Marble Surface</option>
+                        <option value="rustic_wooden_charm">Rustic Wooden Charm</option>
+                        <option value="moody_concrete_background">Moody Concrete Background</option>
+                        <option value="fresh_pastel_vibes">Fresh Pastel Vibes</option>
+                        <option value="earthy_slate_surface">Earthy Slate Surface</option>
+                        <option value="bold_black_backdrop">Bold Black Backdrop</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="generate-btn" id="generateBtn">
+                Enhance Photo
+            </button>
+        </div>
+
+        <div class="output-panel" id="outputPanel">
+            <div class="output-content">
+                <h2>Enhanced Result</h2>
+                <div id="statusMessage"></div>
+                <div class="output-image" id="outputImage">
+                    <div class="output-placeholder">Your enhanced photo will appear here</div>
+                </div>
+                <div id="actionButtons" style="display: none;">
+                    <button class="download-btn" id="downloadBtn">Download Photo</button>
+                    <button class="drive-btn" id="driveBtn">View Enhanced Photo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚡ Supabase Edge Function URL
+        const BACKEND_URL = 'https://xejumvygkvytqxutnito.supabase.co/functions/v1/enhance-photo';
+        
+        // Global variables
+        let uploadedFile = null;
+        let currentImageUrl = null;
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, initializing...');
+            initializeEventListeners();
+            addIngredient(false); // Add initial ingredient input
+        });
+
+        // Initialize all event listeners
+        function initializeEventListeners() {
+            const photoUploadArea = document.getElementById('photoUploadArea');
+            const fileInput = document.getElementById('photoUpload');
+            
+            photoUploadArea.addEventListener('dragover', handleDragOver);
+            photoUploadArea.addEventListener('dragleave', handleDragLeave);
+            photoUploadArea.addEventListener('drop', handleDrop);
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            document.getElementById('addIngredientBtn').addEventListener('click', () => addIngredient(true));
+            document.getElementById('generateBtn').addEventListener('click', generateImage);
+            document.getElementById('downloadBtn').addEventListener('click', downloadImage);
+            document.getElementById('driveBtn').addEventListener('click', openDriveLink);
+        }
+
+        // --- Photo upload and preview functions ---
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('photoUpload').files = files;
+                handleFileUpload(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        }
+
+        function handleFileUpload(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        console.log('Original image size:', img.width + 'x' + img.height);
+                        // Store the file and display its preview
+                        uploadedFile = file;
+                        displayPreviewImage(e.target.result);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                showStatusMessage('Please upload a valid image file (PNG, JPG).', 'error');
+            }
+        }
+
+        function displayPreviewImage(dataUrl) {
+            const previewContainer = document.getElementById('previewContainer');
+            const previewImage = document.getElementById('previewImage');
+            const uploadInstructions = document.getElementById('uploadInstructions');
+
+            previewImage.src = dataUrl;
+            previewContainer.style.display = 'block';
+            uploadInstructions.style.display = 'none'; // Hide "Click to upload..."
+        }
+        
+        function removePreviewImage() {
+            const previewContainer = document.getElementById('previewContainer');
+            const uploadInstructions = document.getElementById('uploadInstructions');
+            const fileInput = document.getElementById('photoUpload');
+
+            previewContainer.style.display = 'none';
+            uploadInstructions.style.display = 'block';
+            
+            uploadedFile = null;
+            fileInput.value = ''; // Reset file input
+            console.log('Preview image removed.');
+        }
+
+
+        // --- Ingredients functionality ---
+        function addIngredient(focus = true) {
+            const container = document.getElementById('ingredientsContainer');
+            const newIngredient = document.createElement('div');
+            newIngredient.className = 'ingredient-input';
+            newIngredient.innerHTML = `
+                <input type="text" 
+                       placeholder="Enter ingredient" 
+                       onkeypress="handleIngredientEnter(event, this)">
+                <button type="button" 
+                        class="ingredient-remove" 
+                        onclick="removeIngredient(this)">×</button>
+            `;
+            container.appendChild(newIngredient);
+            if (focus) {
+                newIngredient.querySelector('input').focus();
+            }
+        }
+
+        function removeIngredient(button) {
+            const container = document.getElementById('ingredientsContainer');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            } else {
+                button.parentElement.querySelector('input').value = '';
+            }
+        }
+
+        function handleIngredientEnter(event, input) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (input.value.trim()) {
+                    addIngredient(true);
+                }
+            }
+        }
+
+        // --- Form validation and data helpers ---
+        function validateForm() {
+            const requiredFields = ['userEmail', 'dishName'];
+            for (let fieldId of requiredFields) {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    showStatusMessage(`Please fill in the ${field.previousElementSibling.textContent}.`, 'error');
+                    field.focus();
+                    return false;
+                }
+            }
+            if (!uploadedFile) {
+                showStatusMessage('Please upload a photo to enhance.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function showStatusMessage(message, type = 'info') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = `<div class="status-message ${type}">${message}</div>`;
+            statusDiv.style.display = message ? 'block' : 'none';
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function getIngredients() {
+            return Array.from(document.querySelectorAll('#ingredientsContainer input'))
+                .map(input => input.value.trim())
+                .filter(Boolean);
+        }
+
+        // --- Main generation functionality ---
+        async function generateImage() {
+            if (!validateForm()) return;
+
+            const generateBtn = document.getElementById('generateBtn');
+            const mainContainer = document.getElementById('mainContainer');
+            const outputPanel = document.getElementById('outputPanel');
+            const outputImage = document.getElementById('outputImage');
+            const actionButtons = document.getElementById('actionButtons');
+
+            try {
+                // 1. Set UI to loading state
+                generateBtn.textContent = 'Processing...';
+                generateBtn.classList.add('loading');
+                generateBtn.disabled = true;
+                actionButtons.style.display = 'none';
+                showStatusMessage(''); // Clear previous messages
+
+                // Show output panel with chopping animation
+                mainContainer.classList.add('view-split');
+                outputPanel.classList.add('show');
+                outputImage.classList.add('generating');
+                outputImage.innerHTML = `
+                    <div style="text-align: center;">
+                        <div class="chopping-animation">🔪</div>
+                        <div class="placeholder-text">Enhancing your photo...</div>
+                    </div>`;
+                
+                showStatusMessage('Preparing your photo for the AI chef...', 'info');
+
+                // 2. Prepare data for the backend
+                const imageBase64 = await fileToBase64(uploadedFile);
+                const formData = {
+                    userEmail: document.getElementById('userEmail').value,
+                    dishName: document.getElementById('dishName').value,
+                    description: document.getElementById('description').value,
+                    ingredients: getIngredients(),
+                    ambience: document.getElementById('ambience').value,
+                    background: document.getElementById('background').value,
+                    imageBase64: imageBase64
+                };
+
+                showStatusMessage('Sending to the AI for enhancement...', 'info');
+                console.log('Sending request to backend with data:', formData);
+
+                // 3. Send data to the backend function
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlanVtdnlna3Z5dHF4dXRuaXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDk5NDQ0MDUsImV4cCI6MjA2NTUyMDQwNX0.ywu0ZaIGsHWQWNhP4a6jp81WKI-WiVUYAxDzg9WImho'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Response status:', response.status);
+                
+                // 4. Handle the response
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        currentImageUrl = result.imageUrl;
+                        
+                        outputImage.classList.remove('generating');
+                        outputImage.innerHTML = `<img src="${result.imageUrl}" alt="Enhanced ${formData.dishName}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">`;
+                        
+                        actionButtons.style.display = 'block';
+                        showStatusMessage('✅ Photo enhanced successfully!', 'success');
+                    } else {
+                        throw new Error(result.error || 'An unknown error occurred on the server.');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    throw new Error(`Server returned an error (Status ${response.status}): ${errorText}`);
+                }
+
+            } catch (error) {
+                console.error('An error occurred during image generation:', error);
+                outputImage.classList.remove('generating');
+                outputImage.innerHTML = '<div class="output-placeholder" style="color: var(--danger-red);">❌ Enhancement Failed</div>';
+                showStatusMessage(`Error: ${error.message}`, 'error');
+            } finally {
+                // 5. Reset button state
+                generateBtn.textContent = 'Enhance Photo';
+                generateBtn.classList.remove('loading');
+                generateBtn.disabled = false;
+            }
+        }
+
+        // --- Output action buttons ---
+        function downloadImage() {
+            if (!currentImageUrl) {
+                showStatusMessage('No image available to download.', 'error');
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = currentImageUrl;
+            link.download = `enhanced-${document.getElementById('dishName').value.replace(/[^a-zA-Z0-9]/g, '_') || 'image'}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openDriveLink() {
+            if (!currentImageUrl) {
+                showStatusMessage('No enhanced image available to view.', 'error');
+                return;
+            }
+            window.open(currentImageUrl, '_blank');
+        }
+
+        console.log('JavaScript loaded successfully!');
+    </script>
+</body>
+</html>
